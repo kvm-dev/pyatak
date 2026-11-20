@@ -12,5 +12,8 @@ enum class GameSound {
     REFUSE,
     HIT,
     GAME_OVER,
-    LEVEL_WIN
+    LEVEL_WIN,
+    CANNON_SHOOT,
+    CANNON_FAIL,
+    CANNON_SUCCESS
 }

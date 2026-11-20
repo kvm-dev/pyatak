@@ -6,12 +6,12 @@ import androidx.compose.ui.Modifier
 import org.koin.compose.viewmodel.koinViewModel
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
+import ru.mykvm.pyatak.base.engine.ComposeResources.Res
+import ru.mykvm.pyatak.base.engine.ComposeResources.failCannon
+import ru.mykvm.pyatak.base.engine.ComposeResources.spaceBackground
 import ru.mykvm.pyatak.base.engine.hero.HeroStats
+import ru.mykvm.pyatak.base.engine.modes.Shooter
 import ru.mykvm.splash.imp.presentation.viewmodel.SplashScreenViewModel
-import ru.mykvm.pyatak.base.engine.hero.HeroType
-import ru.mykvm.pyatak.base.engine.levels.lostCity.lostCityEnemies
-import ru.mykvm.pyatak.base.engine.levels.lostCity.lostCityLevel
-import ru.mykvm.pyatak.base.engine.modes.Platformer
 
 @Composable
 fun SplashScreen(viewModel: SplashScreenViewModel = koinViewModel(), onNavigateToHome: () -> Unit, onNavigationAuthorization: () -> Unit, modifier: Modifier) {
@@ -32,36 +32,50 @@ fun SplashScreen(viewModel: SplashScreenViewModel = koinViewModel(), onNavigateT
 
         SplashScreenViewState.Loading-> {
             HeroStats.humanPlayerHealth = 8
-            Platformer(
-                gameMap = lostCityLevel,
-                enemyData = lostCityEnemies,
-                initialTeamClasses = listOf(
-                    HeroType.HUNTSMAN,
-                    HeroType.GIRL_BOW,
-                    HeroType.BOY_SWORD
-                ),
-                onGameOver = {
-                    // 💀 Сработает, если вся тройка погибла
-                    println("Игра Окончена: команда полностью разбита!")
-                    // Здесь можно открыть экран поражения или сделать рестарт
+//            Platformer(
+//                gameMap = lostCityLevel,
+//                enemyData = lostCityEnemies,
+//                initialTeamClasses = listOf(
+//                    HeroType.HUNTSMAN,
+//                    HeroType.GIRL_BOW,
+//                    HeroType.BOY_SWORD
+//                ),
+//                onGameOver = {
+//                    // 💀 Сработает, если вся тройка погибла
+//                    println("Игра Окончена: команда полностью разбита!")
+//                    // Здесь можно открыть экран поражения или сделать рестарт
+//                },
+//                onLevelComplete = { resources, deadHeroes ->
+//                    // 🎉 Сработает, когда на карте не осталось живых врагов
+//                    println("Уровень успешно завершен!")
+//
+//                    // Пример обработки собранных ресурсов:
+//                    resources.forEach { (resourceType, count) ->
+//                        println("Добыто ресурса ${resourceType.name}: $count шт.")
+//                    }
+//
+//                    // Пример обработки потерь:
+//                    if (deadHeroes.isEmpty()) {
+//                        println("Идеально! Вся команда выжила.")
+//                    } else {
+//                        println("Потери в бою: погибшие классы -> ${deadHeroes.joinToString { it.displayName }}")
+//                    }
+//
+//                    // Здесь можно начислить награды в профиль и загрузить следующую карту
+//                }
+//            )
+
+
+            Shooter(
+                backgroundResource = Res.drawable.spaceBackground,
+                hitOverlayResource = Res.drawable.failCannon,
+                initialLives = 3,
+                totalBirdsCount = 15,
+                onFailure = { killedBirds ->
+                    // Переход на экран поражения
                 },
-                onLevelComplete = { resources, deadHeroes ->
-                    // 🎉 Сработает, когда на карте не осталось живых врагов
-                    println("Уровень успешно завершен!")
-
-                    // Пример обработки собранных ресурсов:
-                    resources.forEach { (resourceType, count) ->
-                        println("Добыто ресурса ${resourceType.name}: $count шт.")
-                    }
-
-                    // Пример обработки потерь:
-                    if (deadHeroes.isEmpty()) {
-                        println("Идеально! Вся команда выжила.")
-                    } else {
-                        println("Потери в бою: погибшие классы -> ${deadHeroes.joinToString { it.displayName }}")
-                    }
-
-                    // Здесь можно начислить награды в профиль и загрузить следующую карту
+                onSuccess = { killedBirds, lostLives ->
+                    // Переход на экран победы
                 }
             )
 //            Box(

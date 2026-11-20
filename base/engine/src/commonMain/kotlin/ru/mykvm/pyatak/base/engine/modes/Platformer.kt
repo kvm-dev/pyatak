@@ -141,6 +141,7 @@ fun Platformer(initialTeamClasses: List<HeroType>,
         } else {
             // Если живых героев в массиве больше нет — вызываем внешнюю функцию конца игры
             onGameOver()
+            soundPlayer.playSound(GameSound.GAME_OVER)
         }
     }
 
@@ -486,6 +487,7 @@ fun Platformer(initialTeamClasses: List<HeroType>,
 
             // Вызываем внешний метод завершения уровня
             onLevelComplete(gatheredResources.toMap(), deadHeroesList)
+            soundPlayer.playSound(GameSound.LEVEL_WIN)
         }
     }
 
