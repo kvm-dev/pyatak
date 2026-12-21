@@ -6,11 +6,9 @@ import androidx.compose.ui.Modifier
 import org.koin.compose.viewmodel.koinViewModel
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
-import ru.mykvm.pyatak.base.engine.ComposeResources.Res
-import ru.mykvm.pyatak.base.engine.ComposeResources.failCannon
-import ru.mykvm.pyatak.base.engine.ComposeResources.spaceBackground
 import ru.mykvm.pyatak.base.engine.hero.HeroStats
-import ru.mykvm.pyatak.base.engine.modes.Shooter
+import ru.mykvm.pyatak.base.engine.model.RpgCharacterType
+import ru.mykvm.pyatak.base.engine.modes.RPG
 import ru.mykvm.splash.imp.presentation.viewmodel.SplashScreenViewModel
 
 @Composable
@@ -66,18 +64,19 @@ fun SplashScreen(viewModel: SplashScreenViewModel = koinViewModel(), onNavigateT
 //            )
 
 
-            Shooter(
-                backgroundResource = Res.drawable.spaceBackground,
-                hitOverlayResource = Res.drawable.failCannon,
-                initialLives = 3,
-                totalBirdsCount = 15,
-                onFailure = { killedBirds ->
-                    // Переход на экран поражения
-                },
-                onSuccess = { killedBirds, lostLives ->
-                    // Переход на экран победы
-                }
-            )
+//            Shooter(
+//                backgroundResource = Res.drawable.spaceBackground,
+//                hitOverlayResource = Res.drawable.failCannon,
+//                initialLives = 3,
+//                totalBirdsCount = 15,
+//                onFailure = { killedBirds ->
+//                    // Переход на экран поражения
+//                },
+//                onSuccess = { killedBirds, lostLives ->
+//                    // Переход на экран победы
+//                }
+//            )
+            RPG(characterType = RpgCharacterType.BOY)
 //            Box(
 //                modifier = Modifier
 //                    .fillMaxHeight()
