@@ -1,8 +1,23 @@
 package ru.mykvm.splash.imp.presentation.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
@@ -16,6 +31,7 @@ import ru.mykvm.pyatak.base.engine.ComposeResources.item_equip_slingshot_cell
 import ru.mykvm.pyatak.base.engine.ComposeResources.item_equip_warm_hat
 import ru.mykvm.pyatak.base.engine.ComposeResources.item_equip_warm_hat_cell
 import ru.mykvm.pyatak.base.engine.components.CharacterScreen
+import ru.mykvm.pyatak.base.engine.components.TicketScanner
 import ru.mykvm.pyatak.base.engine.hero.HeroStats
 import ru.mykvm.pyatak.base.engine.hero.HeroType
 import ru.mykvm.pyatak.base.engine.model.Character
@@ -92,28 +108,60 @@ fun SplashScreen(viewModel: SplashScreenViewModel = koinViewModel(), onNavigateT
 //                }
 //            )
 //            RPG(characterType = RpgCharacterType.BOY)
-            val character = Character(
-                name = "Марк",
-                ticketId = "блабла бла",
-                hp = HeroType.BOY_SWORD.health,
-                money = 1000,
-                stamina = HeroType.BOY_SWORD.stamina,
-                stats = CharacterStats()
-            )
-            val crew = Crew(availableTeam = listOf(HeroType.HUNTSMAN, HeroType.MECHANIC, HeroType.SHAMAN,
-                HeroType.DOCTOR, HeroType.MINER),
-                selectedTeam = listOf(HeroType.HUNTSMAN))
-            val sevenLeagueBoots = GameItem.Equipment(id = "id1", name = "Сапоги скороходы", description = "Прибавляют в скорости бега", iconEquipment = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_seven_league_boots_cell, icon = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_seven_league_boots, slotType = EquipmentSlotType.BOOTS)
-            val slingShot = GameItem.Equipment(id = "id2", name = "Рогатка", description = "Весьма эффективное оружие дальнего боя", iconEquipment = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_slingshot_cell, icon = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_slingshot, slotType = EquipmentSlotType.WEAPON)
-            val hat = GameItem.Equipment(id = "id3", name = "Теплая шапка", description = "Уменьшает негативный эффект в холодных условиях, но наносит негативный эффект в жару", iconEquipment = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_warm_hat_cell, icon = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_warm_hat, slotType = EquipmentSlotType.HEAD)
-            val shuba = GameItem.Equipment(id = "id4", name = "Шуба", description = "Уменьшает негативный эффект в холодных условиях, но наносит негативный эффект в жару", iconEquipment = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_fur_coat_cell, icon = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_fur_coat, slotType = EquipmentSlotType.BODY)
-            val shuba2 = GameItem.Equipment(id = "id5", name = "Шуба", description = "Уменьшает негативный эффект в холодных условиях, но наносит негативный эффект в жару", iconEquipment = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_fur_coat_cell, icon = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_fur_coat, slotType = EquipmentSlotType.BODY)
-            val shuba3 = GameItem.Equipment(id = "id6", name = "Шуба", description = "Уменьшает негативный эффект в холодных условиях, но наносит негативный эффект в жару", iconEquipment = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_fur_coat_cell, icon = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_fur_coat, slotType = EquipmentSlotType.BODY)
-            val shuba4 = GameItem.Equipment(id = "id7", name = "Шуба", description = "Уменьшает негативный эффект в холодных условиях, но наносит негативный эффект в жару", iconEquipment = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_fur_coat_cell, icon = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_fur_coat, slotType = EquipmentSlotType.BODY)
-            val shuba5 = GameItem.Equipment(id = "id8", name = "Шуба", description = "Уменьшает негативный эффект в холодных условиях, но наносит негативный эффект в жару", iconEquipment = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_fur_coat_cell, icon = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_fur_coat, slotType = EquipmentSlotType.BODY)
+//            val character = Character(
+//                name = "Марк",
+//                ticketId = "блабла бла",
+//                hp = HeroType.BOY_SWORD.health,
+//                money = 1000,
+//                stamina = HeroType.BOY_SWORD.stamina,
+//                stats = CharacterStats()
+//            )
+//            val crew = Crew(availableTeam = listOf(HeroType.HUNTSMAN, HeroType.MECHANIC, HeroType.SHAMAN,
+//                HeroType.DOCTOR, HeroType.MINER),
+//                selectedTeam = listOf(HeroType.HUNTSMAN))
+//            val sevenLeagueBoots = GameItem.Equipment(id = "id1", name = "Сапоги скороходы", description = "Прибавляют в скорости бега", iconEquipment = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_seven_league_boots_cell, icon = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_seven_league_boots, slotType = EquipmentSlotType.BOOTS)
+//            val slingShot = GameItem.Equipment(id = "id2", name = "Рогатка", description = "Весьма эффективное оружие дальнего боя", iconEquipment = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_slingshot_cell, icon = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_slingshot, slotType = EquipmentSlotType.WEAPON)
+//            val hat = GameItem.Equipment(id = "id3", name = "Теплая шапка", description = "Уменьшает негативный эффект в холодных условиях, но наносит негативный эффект в жару", iconEquipment = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_warm_hat_cell, icon = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_warm_hat, slotType = EquipmentSlotType.HEAD)
+//            val shuba = GameItem.Equipment(id = "id4", name = "Шуба", description = "Уменьшает негативный эффект в холодных условиях, но наносит негативный эффект в жару", iconEquipment = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_fur_coat_cell, icon = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_fur_coat, slotType = EquipmentSlotType.BODY)
+//            val shuba2 = GameItem.Equipment(id = "id5", name = "Шуба", description = "Уменьшает негативный эффект в холодных условиях, но наносит негативный эффект в жару", iconEquipment = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_fur_coat_cell, icon = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_fur_coat, slotType = EquipmentSlotType.BODY)
+//            val shuba3 = GameItem.Equipment(id = "id6", name = "Шуба", description = "Уменьшает негативный эффект в холодных условиях, но наносит негативный эффект в жару", iconEquipment = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_fur_coat_cell, icon = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_fur_coat, slotType = EquipmentSlotType.BODY)
+//            val shuba4 = GameItem.Equipment(id = "id7", name = "Шуба", description = "Уменьшает негативный эффект в холодных условиях, но наносит негативный эффект в жару", iconEquipment = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_fur_coat_cell, icon = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_fur_coat, slotType = EquipmentSlotType.BODY)
+//            val shuba5 = GameItem.Equipment(id = "id8", name = "Шуба", description = "Уменьшает негативный эффект в холодных условиях, но наносит негативный эффект в жару", iconEquipment = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_fur_coat_cell, icon = ru.mykvm.pyatak.base.engine.ComposeResources.Res.drawable.item_equip_fur_coat, slotType = EquipmentSlotType.BODY)
+//
+//            val items = listOf(sevenLeagueBoots, slingShot, hat, shuba, shuba2, shuba3, shuba4, shuba5)
+//            CharacterScreen(character = character, crew, items = items, headItem = hat, bodyItem = shuba, weaponItem = slingShot, bootsItem = sevenLeagueBoots)
 
-            val items = listOf(sevenLeagueBoots, slingShot, hat, shuba, shuba2, shuba3, shuba4, shuba5)
-            CharacterScreen(character = character, crew, items = items, headItem = hat, bodyItem = shuba, weaponItem = slingShot, bootsItem = sevenLeagueBoots)
+            //test qr
+            var isScannerOpen by remember { mutableStateOf(false) }
+            var scannedCode by remember { mutableStateOf<String?>(null) }
+            Box(modifier = Modifier.fillMaxSize()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Button(onClick = { isScannerOpen = true }) {
+                        Text("Открыть сканер билета")
+                    }
+
+                    scannedCode?.let { code ->
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = "Распознанный QR: $code",
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+                }
+
+                if (isScannerOpen) {
+                    TicketScanner(
+                        onTicketScanned = { qrData -> /* ... */ },
+                        onCloseClick = { /* ... */ }
+                    )
+                }
+            }
 //            Box(
 //                modifier = Modifier
 //                    .fillMaxHeight()

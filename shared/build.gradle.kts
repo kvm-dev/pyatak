@@ -13,10 +13,11 @@ kotlin {
     listOf(
         iosArm64(),
         iosSimulatorArm64()
-    ).forEach { iosTarget ->
-        iosTarget.binaries.framework {
-            baseName = "Shared"
-            isStatic = true
+    ).forEach { target ->
+        target.binaries.framework {
+            baseName = "shared" // ваше имя фреймворка
+            isStatic = true     // если используете статический фреймворк
+            linkerOpts("-lsqlite3") // <-- Обязательно для SQLDelight на iOS
         }
     }
     

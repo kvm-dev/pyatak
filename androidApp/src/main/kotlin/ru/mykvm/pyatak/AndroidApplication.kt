@@ -8,6 +8,7 @@ import ru.mykvm.language.imp.di.languageModule
 import ru.mykvm.language.imp.di.languagePlatformModule
 import ru.mykvm.splash.imp.di.splashModule
 import ru.mykvm.pyatak.base.engine.di.enginePlatformModule
+import ru.mykvm.pyatak.base.storage.di.storageModule
 
 class AndroidApplication : Application() {
     override fun onCreate() {
@@ -18,8 +19,7 @@ class AndroidApplication : Application() {
                 modules(
                     utilsModule,
 //                networkModule,
-//                storagePlatformModule,
-//                storageModule,
+                storageModule,
 //                networkConnectionModule,
                     languagePlatformModule,
                     languageModule,

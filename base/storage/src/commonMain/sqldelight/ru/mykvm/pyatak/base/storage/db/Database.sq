@@ -1,0 +1,103 @@
+CREATE TABLE GameSettings (
+    ticketId INTEGER AS kotlin.Int PRIMARY KEY AUTOINCREMENT,
+    ticketQR TEXT NOT NULL,
+    userName TEXT NOT NULL,
+    stage TEXT NOT NULL,
+    gameDate TEXT NOT NULL
+);
+
+selectGameSettings:
+SELECT * FROM GameSettings LIMIT 1;
+
+insertOrReplaceGameSettings:
+INSERT OR REPLACE INTO GameSettings (ticketId, ticketQR, userName, stage, gameDate)
+VALUES (?, ?, ?, ?, ?);
+
+insertGameSettings:
+INSERT INTO GameSettings (ticketQR, userName, stage, gameDate)
+VALUES (?, ?, ?, ?);
+
+updateStage:
+UPDATE GameSettings SET stage = ? WHERE ticketId = ?;
+
+clearGameSettings:
+DELETE FROM GameSettings;
+
+CREATE TABLE Character (
+    userId INTEGER AS kotlin.Int PRIMARY KEY AUTOINCREMENT,
+    communication INTEGER AS kotlin.Int NOT NULL,
+    endurance INTEGER AS kotlin.Int NOT NULL,
+    health INTEGER AS kotlin.Int NOT NULL,
+    luck INTEGER AS kotlin.Int NOT NULL,
+    trade INTEGER AS kotlin.Int NOT NULL,
+    money INTEGER AS kotlin.Int NOT NULL
+);
+
+selectCharacter:
+SELECT * FROM Character LIMIT 1;
+
+insertCharacter:
+INSERT INTO Character (communication, endurance, health, luck, trade, money)
+VALUES (?, ?, ?, ?, ?, ?);
+
+updateCharacterStats:
+UPDATE Character
+SET communication = ?,
+    endurance = ?,
+    health = ?,
+    luck = ?,
+    trade = ?,
+    money = ?
+WHERE userId = ?;
+
+updateMoney:
+UPDATE Character SET money = ? WHERE userId = ?;
+
+updateCommunication:
+UPDATE Character SET communication = ? WHERE userId = ?;
+
+updateEndurance:
+UPDATE Character SET endurance = ? WHERE userId = ?;
+
+updateHealth:
+UPDATE Character SET health = ? WHERE userId = ?;
+
+updateLuck:
+UPDATE Character SET luck = ? WHERE userId = ?;
+
+updateTrade:
+UPDATE Character SET trade = ? WHERE userId = ?;
+
+clearCharacter:
+DELETE FROM Character;
+
+CREATE TABLE Inventory (
+    itemId INTEGER AS kotlin.Int PRIMARY KEY AUTOINCREMENT,
+    ItemName TEXT NOT NULL,
+    ItemCount INTEGER AS kotlin.Int NOT NULL,
+    ItemQr TEXT NOT NULL,
+    itemType TEXT NOT NULL,
+    ItemDefaultCost INTEGER AS kotlin.Int NOT NULL DEFAULT 0
+);
+
+selectAllInventory:
+SELECT * FROM Inventory;
+
+selectInventoryById:
+SELECT * FROM Inventory WHERE itemId = ?;
+
+selectInventoryByQr:
+SELECT * FROM Inventory WHERE ItemQr = ?;
+
+insertInventoryItem:
+INSERT INTO Inventory (ItemName, ItemCount, ItemQr, itemType, ItemDefaultCost)
+VALUES (?, ?, ?, ?, ?);
+
+updateItemCount:
+UPDATE Inventory SET ItemCount = ? WHERE itemId = ?;
+
+deleteInventoryItemById:
+DELETE FROM Inventory WHERE itemId = ?;
+
+clearInventory:
+DELETE FROM Inventory;

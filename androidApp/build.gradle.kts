@@ -17,6 +17,7 @@ dependencies {
     //base
     implementation(projects.base.utils)
     implementation(projects.base.engine)
+    implementation(projects.base.storage)
     //features
     implementation(projects.features.language.imp)
     implementation(projects.features.splash.imp)

@@ -20,7 +20,7 @@ spmVersion = "1.0.0-Beta04"
 koin = "4.1.0"
 ktor = "3.5.0"
 coroutines = "1.8.1"
-sqlDelight = "2.1.0"
+sqlDelight = "2.4.1"
 dateTimeVersion = "0.7.1"
 workManagerVersion = "2.11.0"
 annotation = "1.9.1"
@@ -37,7 +37,7 @@ mokkeryPlugin =  "3.1.1"
 liquidGlass = "0.0.1-alpha02"
 orbit = "10.0.0"
 serialization = "1.10.0"
-
+easyqrscan = "0.7.2"
 [libraries]
 #base & compose
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
@@ -82,10 +82,10 @@ backhandler = { module = "org.jetbrains.compose.ui:ui-backhandler", version.ref=
 #annotations
 annotation = { module = "androidx.annotation:annotation", version.ref = "annotation" }
 #sqlDelight
-sqldelight-coroutines-extension = { module = "app.cash.sqldelight:coroutines-extensions", version.ref = "sqlDelight" }
-sqldelight-android-driver = { module = "app.cash.sqldelight:android-driver", version.ref = "sqlDelight" }
-sqldelight-native-driver = { module = "app.cash.sqldelight:native-driver", version.ref = "sqlDelight" }
-sqldelight-runtime = { module = "app.cash.sqldelight:runtime", version.ref = "sqlDelight" }
+primitive-adapters = { module = "app.cash.sqldelight:primitive-adapters", version.ref = "sqlDelight" }
+sqldelight-coroutines = { module = "app.cash.sqldelight:coroutines-extensions", version.ref = "sqlDelight" }
+sqldelight-android = { module = "app.cash.sqldelight:android-driver", version.ref = "sqlDelight" }
+sqldelight-ios = { module = "app.cash.sqldelight:native-driver", version.ref = "sqlDelight" }
 #datatime
 datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "dateTimeVersion" }
 #network
@@ -112,6 +112,8 @@ orbit-test = { module = "org.orbit-mvi:orbit-test", version.ref = "orbit" }
 orbit-core = { module = "org.orbit-mvi:orbit-core", version.ref = "orbit" }
 #serialization
 kotlinx-serialization = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+#qr
+easyqrscan = { module = "io.github.kalinjul.easyqrscan:scanner", version.ref = "easyqrscan" }
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
 androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }

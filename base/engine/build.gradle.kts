@@ -66,7 +66,10 @@ kotlin {
                 //navigation for backHandler and backhandler
                 implementation(libs.navigation)
                 implementation(libs.backhandler)
+                //utils
                 implementation(projects.base.utils)
+                //qr
+                implementation(projects.base.scanner)
                 //features
                 implementation(projects.features.language.api)
             }
