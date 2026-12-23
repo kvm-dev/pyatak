@@ -7,7 +7,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import platform.AVFAudio.AVAudioPlayer
 import platform.Foundation.NSURL
-import ru.mykvm.ui.ComposeResources.Res
+import ru.mykvm.pyatak.base.engine.ComposeResources.Res
 import ru.mykvm.pyatak.base.engine.enemy.EnemyType
 import ru.mykvm.pyatak.base.engine.hero.HeroType
 import ru.mykvm.pyatak.base.engine.model.GameSound
@@ -36,6 +36,38 @@ actual class SoundPlayer {
             } catch (e: Exception) {
                 println("Ошибка звука iOS: ${e.message}")
             }
+        }
+    }
+
+    private var musicPlayer: AVAudioPlayer? = null
+
+    @OptIn(ExperimentalResourceApi::class, ExperimentalForeignApi::class)
+    actual fun playMusic(sound: GameSound, isLooping: Boolean) {
+        scope.launch {
+            try {
+                stopMusic()
+                val path = getSoundResourcePath(sound, null, null)
+                val uriString = Res.getUri(path)
+
+                val url = NSURL(string = uriString)
+                val player = AVAudioPlayer(contentsOfURL = url, error = null)
+                player.numberOfLoops = if (isLooping) -1L else 0L
+                player.prepareToPlay()
+                player.play()
+                musicPlayer = player
+            } catch (e: Exception) {
+                println("Ошибка музыки iOS: ${e.message}")
+            }
+        }
+    }
+
+    actual fun stopMusic() {
+        try {
+            musicPlayer?.stop()
+        } catch (e: Exception) {
+            println("Ошибка остановки музыки iOS: ${e.message}")
+        } finally {
+            musicPlayer = null
         }
     }
 }

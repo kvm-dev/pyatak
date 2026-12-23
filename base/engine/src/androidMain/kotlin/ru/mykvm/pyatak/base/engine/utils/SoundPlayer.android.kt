@@ -107,6 +107,58 @@ actual class SoundPlayer : KoinComponent {
         }
     }
 
+    private var musicPlayer: MediaPlayer? = null
+    private var musicDescriptor: AssetFileDescriptor? = null
+
+    @OptIn(ExperimentalResourceApi::class)
+    actual fun playMusic(sound: GameSound, isLooping: Boolean) {
+        scope.launch {
+            try {
+                stopMusic()
+                val rawPath = getSoundResourcePath(sound, null, null)
+                val androidAssetPath = "composeResources/ru.mykvm.pyatak.base.engine.ComposeResources/$rawPath"
+
+                val descriptor = withContext(Dispatchers.IO) {
+                    context.assets.openFd(androidAssetPath)
+                }
+                val player = MediaPlayer().apply {
+                    setDataSource(
+                        descriptor.fileDescriptor,
+                        descriptor.startOffset,
+                        descriptor.length
+                    )
+                    this.isLooping = isLooping
+                    withContext(Dispatchers.IO) {
+                        prepare()
+                    }
+                }
+                musicDescriptor = descriptor
+                musicPlayer = player
+                player.start()
+            } catch (e: Exception) {
+                println("Ошибка воспроизведения музыки на Android: ${e.message}")
+                e.printStackTrace()
+            }
+        }
+    }
+
+    actual fun stopMusic() {
+        try {
+            musicPlayer?.let { mp ->
+                if (mp.isPlaying) {
+                    mp.stop()
+                }
+                mp.release()
+            }
+            musicDescriptor?.close()
+        } catch (e: Exception) {
+            println("Ошибка остановки музыки на Android: ${e.message}")
+        } finally {
+            musicPlayer = null
+            musicDescriptor = null
+        }
+    }
+
     // Вспомогательный класс для удержания ссылок на компоненты играющей аудиосессии
     private data class AudioSession(
         val player: MediaPlayer,

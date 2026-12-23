@@ -15,5 +15,6 @@ enum class GameSound {
     LEVEL_WIN,
     CANNON_SHOOT,
     CANNON_FAIL,
-    CANNON_SUCCESS
+    CANNON_SUCCESS,
+    INTRO_MAIN_SOUND
 }

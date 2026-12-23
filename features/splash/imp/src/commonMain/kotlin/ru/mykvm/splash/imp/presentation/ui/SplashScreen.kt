@@ -31,6 +31,7 @@ import ru.mykvm.pyatak.base.engine.ComposeResources.item_equip_slingshot_cell
 import ru.mykvm.pyatak.base.engine.ComposeResources.item_equip_warm_hat
 import ru.mykvm.pyatak.base.engine.ComposeResources.item_equip_warm_hat_cell
 import ru.mykvm.pyatak.base.engine.components.CharacterScreen
+import ru.mykvm.pyatak.base.engine.components.IntroStory
 import ru.mykvm.pyatak.base.engine.components.TicketScanner
 import ru.mykvm.pyatak.base.engine.hero.HeroStats
 import ru.mykvm.pyatak.base.engine.hero.HeroType
@@ -132,36 +133,43 @@ fun SplashScreen(viewModel: SplashScreenViewModel = koinViewModel(), onNavigateT
 //            CharacterScreen(character = character, crew, items = items, headItem = hat, bodyItem = shuba, weaponItem = slingShot, bootsItem = sevenLeagueBoots)
 
             //test qr
-            var isScannerOpen by remember { mutableStateOf(false) }
-            var scannedCode by remember { mutableStateOf<String?>(null) }
-            Box(modifier = Modifier.fillMaxSize()) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Button(onClick = { isScannerOpen = true }) {
-                        Text("Открыть сканер билета")
-                    }
-
-                    scannedCode?.let { code ->
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = "Распознанный QR: $code",
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                    }
+//            var isScannerOpen by remember { mutableStateOf(false) }
+//            var scannedCode by remember { mutableStateOf<String?>(null) }
+//            Box(modifier = Modifier.fillMaxSize()) {
+//                Column(
+//                    modifier = Modifier
+//                        .fillMaxSize()
+//                        .padding(24.dp),
+//                    horizontalAlignment = Alignment.CenterHorizontally,
+//                    verticalArrangement = Arrangement.Center
+//                ) {
+//                    Button(onClick = { isScannerOpen = true }) {
+//                        Text("Открыть сканер билета")
+//                    }
+//
+//                    scannedCode?.let { code ->
+//                        Spacer(modifier = Modifier.height(16.dp))
+//                        Text(
+//                            text = "Распознанный QR: $code",
+//                            style = MaterialTheme.typography.bodyLarge
+//                        )
+//                    }
+//                }
+//
+//                if (isScannerOpen) {
+//                    TicketScanner(
+//                        onTicketScanned = { qrData -> /* ... */ },
+//                        onCloseClick = { /* ... */ }
+//                    )
+//                }
+//            }
+            IntroStory(
+                isBoy = true, // true для мальчика (boyRpgIdleN), false для девочки (girlRpgIdleN)
+                finishIntro = {
+                    // Переход на следующий экран / логика завершения интро
+                    println("Интро завершено!")
                 }
-
-                if (isScannerOpen) {
-                    TicketScanner(
-                        onTicketScanned = { qrData -> /* ... */ },
-                        onCloseClick = { /* ... */ }
-                    )
-                }
-            }
+            )
 //            Box(
 //                modifier = Modifier
 //                    .fillMaxHeight()

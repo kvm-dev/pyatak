@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.androidLint)
+    alias(libs.plugins.kotlinxSerialization)
 }
 
 kotlin {
@@ -24,14 +25,11 @@ kotlin {
 
     val xcfName = "base:networkKit"
 
-    iosArm64 {
-        binaries.framework {
-            baseName = xcfName
-        }
-    }
-
-    iosSimulatorArm64 {
-        binaries.framework {
+    listOf(
+        iosArm64(),
+        iosSimulatorArm64()
+    ).forEach { target ->
+        target.binaries.framework {
             baseName = xcfName
         }
     }
@@ -39,18 +37,31 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
+                implementation(libs.koin.core)
                 implementation(libs.kotlin.stdlib)
+                implementation(libs.kotlinx.coroutines.core)
+                implementation(libs.ktor.client.core)
+                implementation(libs.ktor.client.content.negotiation)
+                implementation(libs.ktor.serialization.kotlinx.json)
+                implementation(libs.ktor.client.logging)
+                implementation(libs.ktor.client.auth)
+                implementation(libs.kotlinx.serialization)
             }
         }
 
         commonTest {
             dependencies {
                 implementation(libs.kotlin.test)
+                implementation(libs.kotlinx.coroutines.test)
+                implementation(libs.ktor.client.mock)
             }
         }
 
         androidMain {
-            dependencies {}
+            dependencies {
+                implementation(libs.koin.android)
+                implementation(libs.ktor.client.okhttp)
+            }
         }
 
         getByName("androidDeviceTest") {
@@ -62,8 +73,9 @@ kotlin {
         }
 
         iosMain {
-            dependencies {}
+            dependencies {
+                implementation(libs.ktor.client.darwin)
+            }
         }
     }
-
 }
