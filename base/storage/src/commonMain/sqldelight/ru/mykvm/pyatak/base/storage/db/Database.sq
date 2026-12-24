@@ -101,3 +101,20 @@ DELETE FROM Inventory WHERE itemId = ?;
 
 clearInventory:
 DELETE FROM Inventory;
+
+CREATE TABLE AvailableTicket (
+    ticketId INTEGER AS kotlin.Int NOT NULL PRIMARY KEY,
+    ticketQr TEXT NOT NULL,
+    gameDate INTEGER NOT NULL,
+    device TEXT NOT NULL
+);
+
+selectAllAvailableTickets:
+SELECT * FROM AvailableTicket;
+
+insertOrReplaceAvailableTicket:
+INSERT OR REPLACE INTO AvailableTicket (ticketId, ticketQr, gameDate, device)
+VALUES (?, ?, ?, ?);
+
+deleteAllAvailableTickets:
+DELETE FROM AvailableTicket;

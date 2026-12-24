@@ -4,10 +4,12 @@ import app.cash.sqldelight.adapter.primitive.IntColumnAdapter
 import org.koin.core.module.Module
 import org.koin.dsl.module
 import ru.mykvm.pyatak.base.storage.DatabaseDriverFactory
+import ru.mykvm.pyatak.base.storage.dao.AvailableTicketsDao
 import ru.mykvm.pyatak.base.storage.dao.CharacterDao
 import ru.mykvm.pyatak.base.storage.dao.GameSettingsDao
 import ru.mykvm.pyatak.base.storage.dao.InventoryDao
 import ru.mykvm.pyatak.base.storage.db.AppDatabase
+import ru.mykvm.pyatak.base.storage.db.AvailableTicket
 import ru.mykvm.pyatak.base.storage.db.Character
 import ru.mykvm.pyatak.base.storage.db.GameSettings
 import ru.mykvm.pyatak.base.storage.db.Inventory
@@ -37,6 +39,9 @@ val storageModule = module {
                 itemIdAdapter = IntColumnAdapter,
                 ItemCountAdapter = IntColumnAdapter,
                 ItemDefaultCostAdapter = IntColumnAdapter
+            ),
+            AvailableTicketAdapter = AvailableTicket.Adapter(
+                ticketIdAdapter = IntColumnAdapter
             )
         )
     }
@@ -44,4 +49,5 @@ val storageModule = module {
     single { GameSettingsDao(get()) }
     single { CharacterDao(get()) }
     single { InventoryDao(get()) }
+    single { AvailableTicketsDao(get()) }
 }

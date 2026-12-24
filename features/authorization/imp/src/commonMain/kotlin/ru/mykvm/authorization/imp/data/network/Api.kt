@@ -1,4 +1,7 @@
 package ru.mykvm.authorization.imp.data.network
 
-class Api {
+import ru.mykvm.pyatak.base.network.BaseUrl.baseUrl
+
+object Api{
+    const val GET_TICKETS = "${baseUrl}pyatak/get-tickets/"
 }

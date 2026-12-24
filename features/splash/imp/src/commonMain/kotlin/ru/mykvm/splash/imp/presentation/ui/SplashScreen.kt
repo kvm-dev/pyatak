@@ -164,7 +164,7 @@ fun SplashScreen(viewModel: SplashScreenViewModel = koinViewModel(), onNavigateT
 //                }
 //            }
             IntroStory(
-                isBoy = true, // true для мальчика (boyRpgIdleN), false для девочки (girlRpgIdleN)
+                isBoy = false, // true для мальчика (boyRpgIdleN), false для девочки (girlRpgIdleN)
                 finishIntro = {
                     // Переход на следующий экран / логика завершения интро
                     println("Интро завершено!")

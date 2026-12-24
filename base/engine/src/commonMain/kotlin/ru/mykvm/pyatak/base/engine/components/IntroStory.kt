@@ -36,7 +36,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextMeasurer
@@ -44,6 +43,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -58,17 +60,19 @@ import ru.mykvm.pyatak.base.engine.ComposeResources.chewhryakaIdleS
 import ru.mykvm.pyatak.base.engine.ComposeResources.chewhryakaTalkS
 import ru.mykvm.pyatak.base.engine.ComposeResources.chewhryakaWalkS
 import ru.mykvm.pyatak.base.engine.ComposeResources.girlRpgIdleN
-import ru.mykvm.pyatak.base.engine.ComposeResources.houseIntoTile
 import ru.mykvm.pyatak.base.engine.ComposeResources.hryaksoloEatingS
 import ru.mykvm.pyatak.base.engine.ComposeResources.hryaksoloIdleS
 import ru.mykvm.pyatak.base.engine.ComposeResources.hryaksoloWalkS
+import ru.mykvm.pyatak.base.engine.ComposeResources.introGrassTile
+import ru.mykvm.pyatak.base.engine.ComposeResources.introHouseTile
+import ru.mykvm.pyatak.base.engine.ComposeResources.introTreeTile
 import ru.mykvm.pyatak.base.engine.ComposeResources.pigStarShipFlyIng
 import ru.mykvm.pyatak.base.engine.model.GameSound
 import ru.mykvm.pyatak.base.engine.rpg.drawNpcSpeechBubble
 import ru.mykvm.pyatak.base.engine.utils.SoundPlayer
 
 private enum class IntroStage {
-    STAR_WARS_TEXT,
+    PIG_WARS_TEXT,
     FADE_TO_VILLAGE,
     VILLAGE_SHIP_LANDING,
     NPC_APPROACHING,
@@ -88,7 +92,7 @@ fun IntroStory(
     modifier: Modifier = Modifier,
     finishIntro: () -> Unit = {}
 ) {
-    var stage by remember { mutableStateOf(IntroStage.STAR_WARS_TEXT) }
+    var stage by remember { mutableStateOf(IntroStage.PIG_WARS_TEXT) }
     val fadeAlpha = remember { Animatable(0f) }
     val textCrawlProgress = remember { Animatable(0f) }
     val shipLandingProgress = remember { Animatable(0f) }
@@ -97,11 +101,42 @@ fun IntroStory(
 
     val textMeasurer = rememberTextMeasurer()
     val soundPlayer: SoundPlayer = koinInject()
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-    DisposableEffect(soundPlayer) {
-        soundPlayer.playMusic(GameSound.INTRO_MAIN_SOUND, isLooping = true)
+    DisposableEffect(lifecycleOwner, soundPlayer) {
+        var isMusicPlaying = false
+
+        fun startMusic() {
+            if (!isMusicPlaying && stage != IntroStage.FADE_TO_BLACK) {
+                soundPlayer.playMusic(GameSound.INTRO_MAIN_SOUND, isLooping = true)
+                isMusicPlaying = true
+            }
+        }
+
+        fun stopMusic() {
+            if (isMusicPlaying) {
+                soundPlayer.stopMusic()
+                isMusicPlaying = false
+            }
+        }
+
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME, Lifecycle.Event.ON_START -> {
+                    startMusic()
+                }
+                Lifecycle.Event.ON_PAUSE, Lifecycle.Event.ON_STOP -> {
+                    stopMusic()
+                }
+                else -> {}
+            }
+        }
+
+        lifecycleOwner.lifecycle.addObserver(observer)
+
         onDispose {
-            soundPlayer.stopMusic()
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            stopMusic()
         }
     }
 
@@ -120,12 +155,12 @@ fun IntroStory(
             DialogueReplica(
                 speakerName = "Хряк Соло",
                 isHryakSolo = true,
-                text = "Чуи, кажется мы приземлились точно по координатам!"
+                text = "Чухряка, кажется мы приземлились точно по координатам!"
             ),
             DialogueReplica(
                 speakerName = "Чухряка",
                 isHryakSolo = false,
-                text = "Гр-р-р-хряк! (Перевод: Деревня выглядит спокойно, но опасность близко...)"
+                text = "Гр-р-р-хряк! (Перевод: Эта планета выглядит спокойно, но опасность близко...)"
             ),
             DialogueReplica(
                 speakerName = "Хряк Соло",
@@ -135,7 +170,7 @@ fun IntroStory(
             DialogueReplica(
                 speakerName = "Чухряка",
                 isHryakSolo = false,
-                text = "Хрю-хрю-у-у! (Перевод: Собирай вещи, наше великое приключение начинается!)"
+                text = "Хрю-хрю-у-у! (Перевод: Собирай вещи, твое приключение начинается!)"
             )
         )
     }
@@ -143,13 +178,13 @@ fun IntroStory(
     // Управление этапами истории
     LaunchedEffect(stage) {
         when (stage) {
-            IntroStage.STAR_WARS_TEXT -> {
+            IntroStage.PIG_WARS_TEXT -> {
                 textCrawlProgress.snapTo(0f)
                 textCrawlProgress.animateTo(
                     targetValue = 1f,
-                    animationSpec = tween(durationMillis = 11_000, easing = LinearEasing)
+                    animationSpec = tween(durationMillis = 25_000, easing = LinearEasing)
                 )
-                delay(2000L)
+                delay(2500L)
                 stage = IntroStage.FADE_TO_VILLAGE
             }
             IntroStage.FADE_TO_VILLAGE -> {
@@ -190,7 +225,7 @@ fun IntroStory(
             .background(Color.Black)
     ) {
         when (stage) {
-            IntroStage.STAR_WARS_TEXT, IntroStage.FADE_TO_VILLAGE -> {
+            IntroStage.PIG_WARS_TEXT, IntroStage.FADE_TO_VILLAGE -> {
                 StarWarsIntroScreen(
                     textProgress = textCrawlProgress.value,
                     onSkip = { stage = IntroStage.FADE_TO_VILLAGE }
@@ -273,7 +308,7 @@ private fun StarWarsIntroScreen(
                     }
             ) {
                 Text(
-                    text = "Давным-давно...",
+                    text = "Не так давно в одной не очень далекой галактике...",
                     color = Color(0xFFFFD700),
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
@@ -282,7 +317,7 @@ private fun StarWarsIntroScreen(
                 )
 
                 Text(
-                    text = "ЭПИЗОД I\nПРИБЫТИЕ ГЕРОЕВ",
+                    text = "ЭПИЗОД I\nСВИНАЯ УГРОЗА",
                     color = Color(0xFFFFD700),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
@@ -291,9 +326,9 @@ private fun StarWarsIntroScreen(
                 )
 
                 Text(
-                    text = "Свиноидная Империя охватила тысячи планет.\n\n" +
-                            "Легендарные герои Хряк Соло и Чухряка путешествуют на своем космическом корабле в поисках надежды.\n\n" +
-                            "Их путь лежит в маленькую деревню, где скрывается наш юный герой...",
+                    text = "Хрюшевики - верные подданные Лорда Хрюнделя захватили десятки планет.\n\n" +
+                            "Легендарные герои Хряк Соло и Чухряка скрываясь от хрюшевиков отправляются в неизведанный уголок галактики на своем космическом корабле в поисках надежды.\n\n" +
+                            "Их путь лежит на планету, которая известна нам под названием Земля, где проживает наш юный герой...",
                     color = Color(0xFFFFE81F),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Medium,
@@ -325,7 +360,9 @@ private fun VillageRpgScene(
     textMeasurer: TextMeasurer,
     onNextDialogue: () -> Unit
 ) {
-    val houseImg = imageResource(Res.drawable.houseIntoTile)
+    val grassImg = imageResource(Res.drawable.introGrassTile)
+    val treeImg = imageResource(Res.drawable.introTreeTile)
+    val houseImg = imageResource(Res.drawable.introHouseTile)
     val shipImg = imageResource(Res.drawable.pigStarShipFlyIng)
 
     val heroIdleImg = imageResource(if (isBoy) Res.drawable.boyRpgIdleN else Res.drawable.girlRpgIdleN)
@@ -347,21 +384,50 @@ private fun VillageRpgScene(
             val canvasH = size.height
             val tileSize = canvasW / 14f
 
-            // 1. Отрисовка травы с помощью псевдо-графики (ретро пиксельная сетка и текстура)
-            drawPseudoGraphicGrass(canvasW, canvasH, tileSize)
+            // 1. Трава спрайтом introGrassTile (128x128)
+            val grassDim = tileSize * 1.5f
+            val gridCols = (canvasW / grassDim).toInt() + 1
+            val gridRows = (canvasH / grassDim).toInt() + 1
+            for (r in 0 until gridRows) {
+                for (c in 0 until gridCols) {
+                    drawImage(
+                        image = grassImg,
+                        dstOffset = IntOffset((c * grassDim).toInt(), (r * grassDim).toInt()),
+                        dstSize = IntSize(grassDim.toInt(), grassDim.toInt())
+                    )
+                }
+            }
 
-            // 2. Дом в псевдо-графике справа от персонажа (для дома используется houseIntoTile)
-            val houseW = tileSize * 4.2f
-            val houseH = tileSize * 3.6f
-            val houseX = canvasW * 0.58f
-            val houseY = canvasH * 0.28f
+            // 2. Деревья на локации (introTreeTile 512x512)
+            val treeW = tileSize * 2.8f
+            val treeH = tileSize * 3.4f
+            val treePositions = listOf(
+                Offset(canvasW * 0.02f, canvasH * 0.04f),
+                Offset(canvasW * 0.85f, canvasH * 0.02f),
+                Offset(canvasW * 0.88f, canvasH * 0.22f),
+                Offset(canvasW * 0.03f, canvasH * 0.60f),
+                Offset(canvasW * 0.86f, canvasH * 0.62f)
+            )
+            treePositions.forEach { pos ->
+                drawImage(
+                    image = treeImg,
+                    dstOffset = IntOffset(pos.x.toInt(), pos.y.toInt()),
+                    dstSize = IntSize(treeW.toInt(), treeH.toInt())
+                )
+            }
+
+            // 3. Увеличенный дом справа от персонажа (introHouseTile 512x512)
+            val houseW = tileSize * 5.4f
+            val houseH = tileSize * 4.6f
+            val houseX = canvasW * 0.54f
+            val houseY = canvasH * 0.22f
             drawImage(
                 image = houseImg,
                 dstOffset = IntOffset(houseX.toInt(), houseY.toInt()),
                 dstSize = IntSize(houseW.toInt(), houseH.toInt())
             )
 
-            // 3. Персонаж (мальчик или девочка) в самом низу экрана
+            // 4. Персонаж (мальчик или девочка) в самом низу экрана
             val heroW = tileSize * 1.35f
             val heroH = tileSize * 1.65f
             val heroX = canvasW * 0.28f
@@ -376,11 +442,11 @@ private fun VillageRpgScene(
                 dstSize = IntSize(heroW.toInt(), heroH.toInt())
             )
 
-            // 4. Посадка корабля наверху экрана
+            // 5. Посадка корабля наверху экрана
             val shipW = tileSize * 4.5f
             val shipH = tileSize * 4.5f
             val shipTargetX = canvasW * 0.20f
-            val shipTargetY = canvasH * 0.05f
+            val shipTargetY = -canvasH * 0.01f
             val shipStartY = -shipH * 1.4f
             val currentShipY = shipStartY + (shipTargetY - shipStartY) * shipLandingProgress
 
@@ -406,13 +472,13 @@ private fun VillageRpgScene(
                 dstSize = IntSize(shipW.toInt(), shipH.toInt())
             )
 
-            // 5. Персонажи Хряк Соло и Чухряка (приземляются наверху и идут вниз к нашему персонажу)
+            // 6. Персонажи Хряк Соло и Чухряка
             if (stage != IntroStage.VILLAGE_SHIP_LANDING || shipLandingProgress >= 1f) {
-                val npcStartX = shipTargetX + shipW * 0.22f
-                val npcStartY = shipTargetY + shipH * 0.68f
+                val npcStartX = shipTargetX + shipW * 0.20f
+                val npcStartY = shipTargetY + shipH * 0.50f
                 val npcTargetY = heroY - tileSize * 1.3f
 
-                val hryakX = npcStartX + tileSize * 0.8f
+                val hryakX = npcStartX + tileSize * 0.7f
                 val chewX = npcStartX
                 val hryakY = npcStartY + (npcTargetY - npcStartY) * npcWalkProgress
                 val chewY = npcStartY + (npcTargetY - npcStartY) * npcWalkProgress
@@ -452,7 +518,7 @@ private fun VillageRpgScene(
                     dstSize = IntSize(npcW.toInt(), npcH.toInt())
                 )
 
-                // 6. Облачко с диалогом над говорящим персонажем
+                // 7. Облачко с диалогом над говорящим персонажем
                 if (stage == IntroStage.DIALOGUE && currentReplica != null) {
                     val speakerX = if (currentReplica.isHryakSolo) hryakX + npcW / 2f else chewX + npcW / 2f
                     val speakerY = if (currentReplica.isHryakSolo) hryakY else chewY
@@ -486,66 +552,6 @@ private fun VillageRpgScene(
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                )
-            }
-        }
-    }
-}
-
-// Отрисовка травы в стиле псевдо-графики (ретро пиксельная сетка и текстуры)
-private fun DrawScope.drawPseudoGraphicGrass(
-    canvasW: Float,
-    canvasH: Float,
-    tileSize: Float
-) {
-    val tileDim = tileSize * 0.75f
-    val gridCols = (canvasW / tileDim).toInt() + 1
-    val gridRows = (canvasH / tileDim).toInt() + 1
-
-    val baseGreen = Color(0xFF2E7D32)
-    val darkGreen = Color(0xFF1B5E20)
-    val lightGreen = Color(0xFF4CAF50)
-    val gridLineGreen = Color(0xFF236926)
-
-    // Заливка основного цвета травы
-    drawRect(color = baseGreen, size = Size(canvasW, canvasH))
-
-    // Отрисовка ретро-сетки и травинок в псевдографике
-    for (r in 0 until gridRows) {
-        for (c in 0 until gridCols) {
-            val tileLeft = c * tileDim
-            val tileTop = r * tileDim
-
-            // Сетка псевдо-графики
-            drawRect(
-                color = gridLineGreen,
-                topLeft = Offset(tileLeft, tileTop),
-                size = Size(tileDim, tileDim),
-                style = Stroke(width = 1f)
-            )
-
-            // Процедурные пиксели травинок в псевдо-графике
-            val pseudoPattern = (c * 37 + r * 19) % 7
-            if (pseudoPattern % 2 == 0) {
-                val px = tileLeft + tileDim * 0.25f
-                val py = tileTop + tileDim * 0.35f
-                drawRect(
-                    color = lightGreen,
-                    topLeft = Offset(px, py),
-                    size = Size(tileDim * 0.12f, tileDim * 0.25f)
-                )
-                drawRect(
-                    color = lightGreen,
-                    topLeft = Offset(px + tileDim * 0.15f, py - tileDim * 0.08f),
-                    size = Size(tileDim * 0.12f, tileDim * 0.33f)
-                )
-            } else if (pseudoPattern % 3 == 0) {
-                val px = tileLeft + tileDim * 0.60f
-                val py = tileTop + tileDim * 0.50f
-                drawRect(
-                    color = darkGreen,
-                    topLeft = Offset(px, py),
-                    size = Size(tileDim * 0.15f, tileDim * 0.22f)
                 )
             }
         }
