@@ -16,13 +16,15 @@ import ru.mykvm.authorization.imp.data.repository.AuthorizationRepositoryImpl
 import ru.mykvm.authorization.imp.domain.usecase.GetAvailableTicketsUseCaseImpl
 import ru.mykvm.pyatak.base.network.client.KtorNetworkClient
 import ru.mykvm.pyatak.base.storage.dao.AvailableTicketsDao
+import ru.mykvm.pyatak.base.storage.dao.GameSettingsDao
 import ru.mykvm.pyatak.base.storage.db.AvailableTicket
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class FakeLocalDataSource : AuthorizationLocalDataSource(
-    availableTicketsDao = AvailableTicketsDao(database = null)
+    availableTicketsDao = AvailableTicketsDao(database = null),
+    gameSettingsDao = GameSettingsDao(database = null)
 ) {
     private val memoryStorage = mutableListOf<AvailableTicket>()
 

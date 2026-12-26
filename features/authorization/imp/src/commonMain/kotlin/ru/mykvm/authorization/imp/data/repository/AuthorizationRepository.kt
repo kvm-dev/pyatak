@@ -8,6 +8,7 @@ import ru.mykvm.authorization.imp.mapper.Mapper.toDomain
 
 interface AuthorizationRepository {
     suspend fun getAvailableTickets(isNetworkAvailable: Boolean = true): Result<List<TicketModel>>
+    suspend fun updateTicket(): Result<TicketModel>
 }
 
 class AuthorizationRepositoryImpl(
@@ -24,6 +25,18 @@ class AuthorizationRepositoryImpl(
                 val localTickets = localDataSource.getTickets()
                 localTickets.toDomain()
             }
+        }
+    }
+
+    override suspend fun updateTicket(): Result<TicketModel> {
+        return runCatching {
+            val ticketQr = localDataSource.getSavedTicketQr()
+                ?: throw IllegalStateException("Ticket QR not found in local database")
+            val device = localDataSource.getSavedDevice()
+                ?: "Unknown Device"
+
+            val responseDto = networkDataSource.updateTicket(ticketQr = ticketQr, device = device)
+            responseDto.toDomain()
         }
     }
 }

@@ -9,19 +9,21 @@ import kotlinx.coroutines.withContext
 import ru.mykvm.pyatak.base.storage.db.AppDatabase
 import ru.mykvm.pyatak.base.storage.db.GameSettings
 
-class GameSettingsDao(database: AppDatabase) {
-    private val queries = database.databaseQueries
+open class GameSettingsDao(
+    private val database: AppDatabase? = null
+) {
+    private val queries get() = database?.databaseQueries ?: error("No database provided")
 
-    fun observeSettings(): Flow<GameSettings?> =
+    open fun observeSettings(): Flow<GameSettings?> =
         queries.selectGameSettings()
             .asFlow()
             .mapToOneOrNull(Dispatchers.IO)
 
-    suspend fun getSettings(): GameSettings? = withContext(Dispatchers.IO) {
+    open suspend fun getSettings(): GameSettings? = withContext(Dispatchers.IO) {
         queries.selectGameSettings().executeAsOneOrNull()
     }
 
-    suspend fun saveSettings(
+    open suspend fun saveSettings(
         ticketQR: String,
         userName: String,
         stage: String,
@@ -35,11 +37,11 @@ class GameSettingsDao(database: AppDatabase) {
         )
     }
 
-    suspend fun updateStage(ticketId: Int, newStage: String) = withContext(Dispatchers.IO) {
+    open suspend fun updateStage(ticketId: Int, newStage: String) = withContext(Dispatchers.IO) {
         queries.updateStage(stage = newStage, ticketId = ticketId)
     }
 
-    suspend fun clear() = withContext(Dispatchers.IO) {
+    open suspend fun clear() = withContext(Dispatchers.IO) {
         queries.clearGameSettings()
     }
 }

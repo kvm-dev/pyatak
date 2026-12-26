@@ -8,6 +8,8 @@ import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
 import ru.mykvm.pyatak.base.network.utils.safeApiCall
 
 interface NetworkClient {
@@ -40,7 +42,10 @@ suspend inline fun <reified T, reified Body : Any> NetworkClient.safePost(
     noinline block: (HttpRequestBuilder.() -> Unit)? = null
 ): T = safeApiCall {
     getClient(isAuthorized).post(urlString) {
-        body?.let { setBody(it) }
+        body?.let {
+            setBody(it)
+            contentType(ContentType.Application.Json)
+        }
         block?.invoke(this)
     }
 }
@@ -52,7 +57,10 @@ suspend inline fun <reified T, reified Body : Any> NetworkClient.safePut(
     noinline block: (HttpRequestBuilder.() -> Unit)? = null
 ): T = safeApiCall {
     getClient(isAuthorized).put(urlString) {
-        body?.let { setBody(it) }
+        body?.let {
+            setBody(it)
+            contentType(ContentType.Application.Json)
+        }
         block?.invoke(this)
     }
 }
@@ -64,7 +72,10 @@ suspend inline fun <reified T, reified Body : Any> NetworkClient.safePatch(
     noinline block: (HttpRequestBuilder.() -> Unit)? = null
 ): T = safeApiCall {
     getClient(isAuthorized).patch(urlString) {
-        body?.let { setBody(it) }
+        body?.let {
+            setBody(it)
+            contentType(ContentType.Application.Json)
+        }
         block?.invoke(this)
     }
 }

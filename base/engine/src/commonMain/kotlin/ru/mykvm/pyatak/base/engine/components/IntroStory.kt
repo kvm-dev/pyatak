@@ -70,6 +70,7 @@ import ru.mykvm.pyatak.base.engine.ComposeResources.pigStarShipFlyIng
 import ru.mykvm.pyatak.base.engine.model.GameSound
 import ru.mykvm.pyatak.base.engine.rpg.drawNpcSpeechBubble
 import ru.mykvm.pyatak.base.engine.utils.SoundPlayer
+import kotlin.time.Duration.Companion.milliseconds
 
 private enum class IntroStage {
     PIG_WARS_TEXT,
@@ -182,9 +183,9 @@ fun IntroStory(
                 textCrawlProgress.snapTo(0f)
                 textCrawlProgress.animateTo(
                     targetValue = 1f,
-                    animationSpec = tween(durationMillis = 25_000, easing = LinearEasing)
+                    animationSpec = tween(durationMillis = 45_000, easing = LinearEasing)
                 )
-                delay(2500L)
+                delay(2500L.milliseconds)
                 stage = IntroStage.FADE_TO_VILLAGE
             }
             IntroStage.FADE_TO_VILLAGE -> {
@@ -199,7 +200,7 @@ fun IntroStory(
                     targetValue = 1f,
                     animationSpec = tween(durationMillis = 3500, easing = LinearEasing)
                 )
-                delay(1000L)
+                delay(1000L.milliseconds)
                 stage = IntroStage.NPC_APPROACHING
             }
             IntroStage.NPC_APPROACHING -> {
@@ -292,9 +293,8 @@ private fun StarWarsIntroScreen(
             contentAlignment = Alignment.BottomCenter
         ) {
             val screenHeight = maxHeight
-            val startOffsetY = screenHeight
             val endOffsetY = -screenHeight * 1.2f
-            val currentY = startOffsetY + (endOffsetY - startOffsetY) * textProgress
+            val currentY = screenHeight + (endOffsetY - screenHeight) * textProgress
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
